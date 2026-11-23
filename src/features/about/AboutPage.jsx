@@ -39,7 +39,7 @@ const founders = [
     image: rengaPhoto,
     focusAreas: ['UI/UX Design', 'Product Strategy', 'Web Development'],
     socials: {
-      linkedin: 'https://www.linkedin.com/in/renga-ravikumar-40a2a2291/',
+      linkedin: 'https://www.linkedin.com/in/renga-r-40a2a2291',
       email: 'rrenga16@gmail.com',
     },
   },
