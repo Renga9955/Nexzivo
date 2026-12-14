@@ -26,6 +26,7 @@ import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 import aboutHeroImg from '@/assets/about.png';
 import rengaPhoto from '@/assets/founder_renga.png';
 import vikkyPhoto from '@/assets/founder-vikky.png';
+import karthikeyanPhoto from '@/assets/leader-karthikeyan.jpg';
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
 
@@ -53,6 +54,18 @@ const founders = [
     socials: {
       linkedin: 'https://www.linkedin.com/in/vignesh-r-a634a2293/',
       email: 'rvikky05@gmail.com',
+    },
+  },
+  {
+    name: 'Karthikeyan J',
+    role: 'Managing Director',
+    subtitle: 'Strategic Advisor, Graphic Designer & Technology Trainer',
+    bio: 'Guides NEXZIVO’s strategic growth, visual brand storytelling, and technical training programs. Combines executive direction with creative graphic design and hands-on mentorship to empower businesses, teams, and aspiring engineers.',
+    image: karthikeyanPhoto,
+    focusAreas: ['Strategic Advisory', 'Graphic Design', 'Technology Training'],
+    socials: {
+      linkedin: 'https://www.linkedin.com/in/karthikeyan-j-851489245/',
+      email: 'karthikeyangj2002@gmail.com',
     },
   },
 ];
@@ -802,10 +815,10 @@ export function AboutPage() {
                 LEADERSHIP
               </span>
               <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#141B2A] tracking-tight text-left">
-                Meet the Founders
+                Meet Our Leadership
               </h2>
               <p className="mt-2.5 text-base sm:text-lg text-[#687386] leading-relaxed text-left">
-                The innovators and engineers leading NEXZIVO to build high-impact digital solutions for businesses and future engineers.
+                The founders and leaders guiding NEXZIVO to build high-impact digital solutions for businesses and future engineers.
               </p>
             </div>
           </SectionReveal>
@@ -821,14 +834,18 @@ export function AboutPage() {
             </defs>
           </svg>
 
-          {/* Founders Grid — Premium Modern Cards with Animated Border Trace */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 w-full">
+          {/* Founders Grid — 3-Column Single Row on Desktop with Animated Border Trace */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-7 w-full">
             {founders.map((leader, idx) => (
-              <SectionReveal key={leader.name} delay={idx * 0.12}>
+              <SectionReveal
+                key={leader.name}
+                delay={idx * 0.12}
+                className={idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}
+              >
                 <motion.div
                   whileHover={reducedMotion ? {} : { y: -5 }}
                   transition={{ duration: 0.25, ease: 'easeOut' }}
-                  className="founder-trace-card group relative h-full flex flex-col sm:flex-row bg-white rounded-2xl border border-[#E3E8F0] shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-7 overflow-hidden"
+                  className="founder-trace-card group relative h-full flex flex-col justify-between bg-white rounded-2xl border border-[#E3E8F0] shadow-sm hover:shadow-xl transition-all duration-300 p-6 xl:p-7 overflow-hidden text-left"
                 >
                   {/* Perimeter Tracing SVG (Starts top-left, traces entire card clockwise) */}
                   <svg className="founder-trace-svg" aria-hidden="true">
@@ -843,89 +860,87 @@ export function AboutPage() {
                     />
                   </svg>
 
-                  {/* Left Column: Portrait & Social Badges */}
-                  <div className="flex flex-col items-center sm:items-start flex-shrink-0 sm:mr-6 mb-5 sm:mb-0 relative z-10">
-                    <div className="relative w-32 h-32 sm:w-36 sm:h-36 rounded-2xl overflow-hidden ring-4 ring-[#F7F9FC] group-hover:ring-[#2764F5]/20 shadow-md transition-all duration-300">
-                      <img
-                        src={leader.image}
-                        alt={`${leader.name} - ${leader.role}`}
-                        loading="lazy"
-                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
-                      />
+                  <div className="relative z-10">
+                    {/* Top Row: Portrait + Identity & Socials */}
+                    <div className="flex items-start gap-4 mb-5">
+                      <div className="relative w-24 h-24 xl:w-28 xl:h-28 shrink-0 rounded-2xl overflow-hidden ring-4 ring-[#F7F9FC] group-hover:ring-[#2764F5]/20 shadow-md transition-all duration-300">
+                        <img
+                          src={leader.image}
+                          alt={`${leader.name} - ${leader.role}`}
+                          loading="lazy"
+                          className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        {/* Role Pill */}
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EEF4FF] text-[#2764F5] text-[11px] font-semibold uppercase tracking-wider mb-2">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#2764F5] shrink-0" />
+                          <span className="truncate">{leader.role}</span>
+                        </span>
+
+                        <h3 className="font-heading text-xl xl:text-2xl font-bold text-[#141B2A] tracking-tight text-left leading-snug">
+                          {leader.name}
+                        </h3>
+
+                        {/* Social Touchpoints */}
+                        <div className="flex items-center gap-2 mt-2.5">
+                          {leader.socials.linkedin && (
+                            <a
+                              href={leader.socials.linkedin}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${leader.name} LinkedIn`}
+                              className="h-8 w-8 rounded-lg bg-[#F7F9FC] border border-[#E3E8F0] flex items-center justify-center text-[#687386] hover:text-white hover:bg-[#2764F5] hover:border-[#2764F5] transition-all duration-200"
+                            >
+                              <Linkedin size={15} />
+                            </a>
+                          )}
+                          {leader.socials.github && (
+                            <a
+                              href={leader.socials.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${leader.name} GitHub`}
+                              className="h-8 w-8 rounded-lg bg-[#F7F9FC] border border-[#E3E8F0] flex items-center justify-center text-[#687386] hover:text-white hover:bg-[#101B2D] hover:border-[#101B2D] transition-all duration-200"
+                            >
+                              <Github size={15} />
+                            </a>
+                          )}
+                          {leader.socials.email && (
+                            <a
+                              href={`mailto:${leader.socials.email}`}
+                              aria-label={`Email ${leader.name}`}
+                              className="h-8 w-8 rounded-lg bg-[#F7F9FC] border border-[#E3E8F0] flex items-center justify-center text-[#687386] hover:text-[#101B2D] hover:bg-[#35C5E8] hover:border-[#35C5E8] transition-all duration-200"
+                            >
+                              <Mail size={15} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Social Touchpoints */}
-                    <div className="flex items-center gap-2 mt-4">
-                      {leader.socials.linkedin && (
-                        <a
-                          href={leader.socials.linkedin}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${leader.name} LinkedIn`}
-                          className="h-8 w-8 rounded-lg bg-[#F7F9FC] border border-[#E3E8F0] flex items-center justify-center text-[#687386] hover:text-white hover:bg-[#2764F5] hover:border-[#2764F5] transition-all duration-200"
-                        >
-                          <Linkedin size={15} />
-                        </a>
-                      )}
-                      {leader.socials.github && (
-                        <a
-                          href={leader.socials.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${leader.name} GitHub`}
-                          className="h-8 w-8 rounded-lg bg-[#F7F9FC] border border-[#E3E8F0] flex items-center justify-center text-[#687386] hover:text-white hover:bg-[#101B2D] hover:border-[#101B2D] transition-all duration-200"
-                        >
-                          <Github size={15} />
-                        </a>
-                      )}
-                      {leader.socials.email && (
-                        <a
-                          href={`mailto:${leader.socials.email}`}
-                          aria-label={`Email ${leader.name}`}
-                          className="h-8 w-8 rounded-lg bg-[#F7F9FC] border border-[#E3E8F0] flex items-center justify-center text-[#687386] hover:text-[#101B2D] hover:bg-[#35C5E8] hover:border-[#35C5E8] transition-all duration-200"
-                        >
-                          <Mail size={15} />
-                        </a>
-                      )}
-                    </div>
+                    {/* Subtitle & Bio */}
+                    <p className="text-xs sm:text-sm font-medium text-[#2764F5] mb-2.5 text-left">
+                      {leader.subtitle}
+                    </p>
+
+                    <p className="text-xs sm:text-sm text-[#687386] leading-relaxed text-left">
+                      {leader.bio}
+                    </p>
                   </div>
 
-                  {/* Right Column: Founder Details & Skills */}
-                  <div className="flex-1 flex flex-col justify-between text-left relative z-10">
-                    <div>
-                      {/* Role Pill */}
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#EEF4FF] text-[#2764F5] text-xs font-semibold uppercase tracking-wider">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#2764F5]" />
-                          {leader.role}
+                  {/* Expertise Highlights */}
+                  <div className="relative z-10 pt-4 mt-5 border-t border-[#EEF2F6]">
+                    <div className="flex flex-wrap gap-1.5">
+                      {leader.focusAreas.map((tag) => (
+                        <span
+                          key={tag}
+                          className="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-[#F7F9FC] border border-[#E3E8F0] text-[#141B2A]"
+                        >
+                          {tag}
                         </span>
-                      </div>
-
-                      <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#141B2A] tracking-tight text-left">
-                        {leader.name}
-                      </h3>
-
-                      <p className="text-xs sm:text-sm font-medium text-[#2764F5] mt-0.5 mb-3 text-left">
-                        {leader.subtitle}
-                      </p>
-
-                      <p className="text-xs sm:text-sm text-[#687386] leading-relaxed text-left">
-                        {leader.bio}
-                      </p>
-                    </div>
-
-                    {/* Expertise Highlights */}
-                    <div className="pt-4 mt-4 border-t border-[#EEF2F6]">
-                      <div className="flex flex-wrap gap-1.5">
-                        {leader.focusAreas.map((tag) => (
-                          <span
-                            key={tag}
-                            className="text-[11px] font-medium px-2.5 py-0.5 rounded-md bg-[#F7F9FC] border border-[#E3E8F0] text-[#141B2A]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
+                      ))}
                     </div>
                   </div>
                 </motion.div>

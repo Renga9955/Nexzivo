@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -14,6 +15,7 @@ import {
   Laptop,
   GraduationCap,
   ChevronRight,
+  X,
 } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
@@ -216,6 +218,40 @@ export function CareerPage() {
     setSelectedJob(job);
     setApplicationSubmitted(false);
   };
+
+  const closeModal = useCallback(() => {
+    setSelectedJob(null);
+    if (applicationSubmitted) {
+      setApplicationSubmitted(false);
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        portfolio: '',
+        linkedin: '',
+        coverNote: '',
+      });
+    }
+  }, [applicationSubmitted]);
+
+  useEffect(() => {
+    if (!selectedJob) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') closeModal();
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.__lenis?.stop();
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      window.__lenis?.start();
+    };
+  }, [selectedJob, closeModal]);
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
@@ -593,169 +629,197 @@ export function CareerPage() {
             ))}
           </div>
 
-          {/* Application Modal */}
-          <AnimatePresence>
-            {selectedJob && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs overflow-y-auto">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 15 }}
-                  transition={{ duration: 0.25 }}
-                  className="relative w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-10 shadow-2xl border border-[#E3E8F0] my-8 text-left"
-                >
-                  <button
-                    onClick={() => setSelectedJob(null)}
-                    className="absolute top-6 right-6 text-[#8E9AA8] hover:text-[#141B2A] text-2xl font-bold cursor-pointer"
+          {/* Application Modal (Portaled to document.body to prevent ancestor transform/stacking issues) */}
+          {typeof document !== 'undefined' &&
+            createPortal(
+              <AnimatePresence>
+                {selectedJob && (
+                  <motion.div
+                    key="career-application-backdrop"
+                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={reducedMotion ? { opacity: 0 } : { opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    onClick={closeModal}
+                    data-lenis-prevent
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs"
                   >
-                    ✕
-                  </button>
+                    <motion.div
+                      key="career-application-dialog"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="application-modal-title"
+                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96, y: 12 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
+                      transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                      onClick={(e) => e.stopPropagation()}
+                      data-lenis-prevent
+                      className="relative w-full max-w-2xl max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain bg-white rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl border border-[#E3E8F0] text-left"
+                    >
+                      <button
+                        type="button"
+                        onClick={closeModal}
+                        aria-label="Close application modal"
+                        className="absolute top-5 right-5 sm:top-6 sm:right-6 inline-flex h-9 w-9 items-center justify-center rounded-full text-[#8E9AA8] hover:text-[#141B2A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
+                      >
+                        <X size={20} aria-hidden="true" />
+                      </button>
 
-                  {!applicationSubmitted ? (
-                    <>
-                      <div className="mb-6">
-                        <span className="text-xs font-mono font-bold text-[#2764F5] uppercase tracking-wider">
-                          APPLICATION FORM
-                        </span>
-                        <h3 className="font-heading text-2xl sm:text-3xl font-bold text-[#141B2A] mt-1">
-                          {selectedJob.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-[#687386] mt-1">
-                          {selectedJob.department} · {selectedJob.location} · {selectedJob.type}
-                        </p>
-                      </div>
-
-                      <form onSubmit={handleFormSubmit} className="space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-xs font-bold text-[#141B2A] mb-1">
-                              Full Name *
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              name="name"
-                              value={formData.name}
-                              onChange={handleFormChange}
-                              placeholder="e.g. John Doe"
-                              className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
-                            />
+                      {!applicationSubmitted ? (
+                        <>
+                          <div className="mb-6 pr-8">
+                            <span className="text-xs font-mono font-bold text-[#2764F5] uppercase tracking-wider">
+                              APPLICATION FORM
+                            </span>
+                            <h3
+                              id="application-modal-title"
+                              className="font-heading text-2xl sm:text-3xl font-bold text-[#141B2A] mt-1"
+                            >
+                              {selectedJob.title}
+                            </h3>
+                            <p className="text-xs sm:text-sm text-[#687386] mt-1">
+                              {selectedJob.department} · {selectedJob.location} · {selectedJob.type}
+                            </p>
                           </div>
-                          <div>
-                            <label className="block text-xs font-bold text-[#141B2A] mb-1">
-                              Email Address *
-                            </label>
-                            <input
-                              type="email"
-                              required
-                              name="email"
-                              value={formData.email}
-                              onChange={handleFormChange}
-                              placeholder="john@example.com"
-                              className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
-                            />
+
+                          <form onSubmit={handleFormSubmit} className="space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-xs font-bold text-[#141B2A] mb-1">
+                                  Full Name *
+                                </label>
+                                <input
+                                  type="text"
+                                  required
+                                  name="name"
+                                  value={formData.name}
+                                  onChange={handleFormChange}
+                                  placeholder="e.g. John Doe"
+                                  className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-xs font-bold text-[#141B2A] mb-1">
+                                  Email Address *
+                                </label>
+                                <input
+                                  type="email"
+                                  required
+                                  name="email"
+                                  value={formData.email}
+                                  onChange={handleFormChange}
+                                  placeholder="john@example.com"
+                                  className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-xs font-bold text-[#141B2A] mb-1">
+                                  Phone Number *
+                                </label>
+                                <input
+                                  type="tel"
+                                  required
+                                  name="phone"
+                                  value={formData.phone}
+                                  onChange={handleFormChange}
+                                  placeholder="+91 98765 43210"
+                                  className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-xs font-bold text-[#141B2A] mb-1">
+                                  Portfolio / GitHub URL
+                                </label>
+                                <input
+                                  type="url"
+                                  name="portfolio"
+                                  value={formData.portfolio}
+                                  onChange={handleFormChange}
+                                  placeholder="https://github.com/yourhandle"
+                                  className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-bold text-[#141B2A] mb-1">
+                                LinkedIn Profile URL
+                              </label>
+                              <input
+                                type="url"
+                                name="linkedin"
+                                value={formData.linkedin}
+                                onChange={handleFormChange}
+                                placeholder="https://linkedin.com/in/yourhandle"
+                                className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-bold text-[#141B2A] mb-1">
+                                Short Note / Why NEXZIVO? *
+                              </label>
+                              <textarea
+                                rows={3}
+                                required
+                                name="coverNote"
+                                value={formData.coverNote}
+                                onChange={handleFormChange}
+                                placeholder="Tell us briefly about your background and what you love building..."
+                                className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
+                              />
+                            </div>
+
+                            <div className="pt-2 flex items-center justify-end gap-3">
+                              <button
+                                type="button"
+                                onClick={closeModal}
+                                className="px-5 py-2.5 rounded-xl border border-[#E3E8F0] text-[#687386] hover:bg-[#F7F9FC] text-sm font-semibold cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="submit"
+                                className="px-6 py-2.5 rounded-xl bg-[#2764F5] text-white hover:bg-[#1E52D0] font-semibold text-sm cursor-pointer shadow-sm hover:shadow"
+                              >
+                                Submit Application
+                              </button>
+                            </div>
+                          </form>
+                        </>
+                      ) : (
+                        <div className="py-8 text-center flex flex-col items-center gap-4">
+                          <div className="h-16 w-16 rounded-full bg-[#EEF4FF] text-[#2764F5] flex items-center justify-center">
+                            <CheckCircle2 size={32} />
                           </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-xs font-bold text-[#141B2A] mb-1">
-                              Phone Number *
-                            </label>
-                            <input
-                              type="tel"
-                              required
-                              name="phone"
-                              value={formData.phone}
-                              onChange={handleFormChange}
-                              placeholder="+91 98765 43210"
-                              className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-bold text-[#141B2A] mb-1">
-                              Portfolio / GitHub URL
-                            </label>
-                            <input
-                              type="url"
-                              name="portfolio"
-                              value={formData.portfolio}
-                              onChange={handleFormChange}
-                              placeholder="https://github.com/yourhandle"
-                              className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-[#141B2A] mb-1">
-                            LinkedIn Profile URL
-                          </label>
-                          <input
-                            type="url"
-                            name="linkedin"
-                            value={formData.linkedin}
-                            onChange={handleFormChange}
-                            placeholder="https://linkedin.com/in/yourhandle"
-                            className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-[#141B2A] mb-1">
-                            Short Note / Why NEXZIVO? *
-                          </label>
-                          <textarea
-                            rows={3}
-                            required
-                            name="coverNote"
-                            value={formData.coverNote}
-                            onChange={handleFormChange}
-                            placeholder="Tell us briefly about your background and what you love building..."
-                            className="w-full px-4 py-2.5 rounded-xl border border-[#E3E8F0] focus:border-[#2764F5] focus:outline-none text-sm text-[#141B2A]"
-                          />
-                        </div>
-
-                        <div className="pt-2 flex items-center justify-end gap-3">
+                          <h4
+                            id="application-modal-title"
+                            className="font-heading text-2xl font-bold text-[#141B2A]"
+                          >
+                            Application Received!
+                          </h4>
+                          <p className="text-sm text-[#687386] max-w-md">
+                            Thank you for applying for the <strong>{selectedJob.title}</strong> role. Our team will review your credentials and get back to you within 3 business days.
+                          </p>
                           <button
                             type="button"
-                            onClick={() => setSelectedJob(null)}
-                            className="px-5 py-2.5 rounded-xl border border-[#E3E8F0] text-[#687386] hover:bg-[#F7F9FC] text-sm font-semibold cursor-pointer"
+                            onClick={closeModal}
+                            className="mt-3 px-6 py-2.5 rounded-xl bg-[#101B2D] text-white hover:bg-[#18263E] text-sm font-semibold cursor-pointer"
                           >
-                            Cancel
-                          </button>
-                          <button
-                            type="submit"
-                            className="px-6 py-2.5 rounded-xl bg-[#2764F5] text-white hover:bg-[#1E52D0] font-semibold text-sm cursor-pointer shadow-sm hover:shadow"
-                          >
-                            Submit Application
+                            Close Window
                           </button>
                         </div>
-                      </form>
-                    </>
-                  ) : (
-                    <div className="py-8 text-center flex flex-col items-center gap-4">
-                      <div className="h-16 w-16 rounded-full bg-[#EEF4FF] text-[#2764F5] flex items-center justify-center">
-                        <CheckCircle2 size={32} />
-                      </div>
-                      <h4 className="font-heading text-2xl font-bold text-[#141B2A]">
-                        Application Received!
-                      </h4>
-                      <p className="text-sm text-[#687386] max-w-md">
-                        Thank you for applying for the <strong>{selectedJob.title}</strong> role. Our team will review your credentials and get back to you within 3 business days.
-                      </p>
-                      <button
-                        onClick={() => setSelectedJob(null)}
-                        className="mt-3 px-6 py-2.5 rounded-xl bg-[#101B2D] text-white hover:bg-[#18263E] text-sm font-semibold cursor-pointer"
-                      >
-                        Close Window
-                      </button>
-                    </div>
-                  )}
-                </motion.div>
-              </div>
+                      )}
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>,
+              document.body
             )}
-          </AnimatePresence>
         </Container>
       </section>
 
